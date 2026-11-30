@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Mantenimiento SEAT Ibiza 1.0 FR Plus (3796 KYM)</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --text: #0f172a;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --primary: #e11d48;
+    --primary-hover: #be123c;
+    --primary-soft: rgba(225, 29, 72, 0.1);
+    --success: #10b981;
+    --success-soft: rgba(16, 185, 129, 0.12);
+    --warning: #f59e0b;
+    --warning-soft: rgba(245, 158, 11, 0.14);
+    --danger: #ef4444;
+    --danger-soft: rgba(239, 68, 68, 0.12);
+    --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    --radius: 12px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0b0f19;
+      --surface: #131a2a;
+      --surface-2: #1a2336;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #263147;
+      --primary: #f43f5e;
+      --primary-hover: #e11d48;
+      --primary-soft: rgba(244, 63, 94, 0.15);
+      --success: #34d399;
+      --success-soft: rgba(52, 211, 153, 0.15);
+      --warning: #fbbf24;
+      --warning-soft: rgba(251, 191, 36, 0.15);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.15);
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #0b0f19;
+    --surface: #131a2a;
+    --surface-2: #1a2336;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: #263147;
+    --primary: #f43f5e;
+    --primary-hover: #e11d48;
+    --primary-soft: rgba(244, 63, 94, 0.15);
+    --success: #34d399;
+    --success-soft: rgba(52, 211, 153, 0.15);
+    --warning: #fbbf24;
+    --warning-soft: rgba(251, 191, 36, 0.15);
+    --danger: #f87171;
+    --danger-soft: rgba(248, 113, 113, 0.15);
+    --shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; transition: background 0.2s, color 0.2s; }
+
+  /* Header */
+  header {
+    position: sticky; top: 0; z-index: 40;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 0.75rem 1rem; display: flex; align-items: center; justify-content: space-between;
+    box-shadow: var(--shadow);
+  }
+  .header-left { display: flex; align-items: center; gap: 0.75rem; }
+  .hamburger-btn {
+    background: none; border: 1px solid var(--border); color: var(--text);
+    width: 38px; height: 38px; border-radius: 10px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; font-size: 1.25rem;
+  }
+  .hamburger-btn:hover { background: var(--surface-2); }
+  .car-title { font-size: 1rem; font-weight: 700; line-height: 1.2; }
+  .car-subtitle { font-size: 0.75rem; color: var(--text-muted); display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+  .badge-plate {
+    background: var(--surface-2); border: 1px solid var(--border);
+    padding: 1px 6px; border-radius: 4px; font-weight: 700; font-family: monospace; font-size: 0.75rem;
+  }
+  .header-right { display: flex; align-items: center; gap: 0.5rem; }
+  .itv-pill {
+    padding: 0.3rem 0.65rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 0.35rem; cursor: pointer;
+  }
+  .itv-ok { background: var(--success-soft); color: var(--success); }
+  .itv-warn { background: var(--warning-soft); color: var(--warning); }
+  .itv-danger { background: var(--danger-soft); color: var(--danger); }
+
+  /* Drawer / Sidebar */
+  .drawer-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 50;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+  .drawer {
+    position: fixed; top: 0; left: 0; bottom: 0; width: 280px; max-width: 82vw;
+    background: var(--surface); border-right: 1px solid var(--border);
+    z-index: 60; transform: translateX(-100%); transition: transform 0.25s ease;
+    display: flex; flex-direction: column; padding: 1rem;
+  }
+  .drawer.open { transform: translateX(0); }
+  .drawer-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-bottom: 0.75rem; border-bottom: 1px solid var(--border); margin-bottom: 0.75rem;
+  }
+  .nav-list { list-style: none; display: flex; flex-direction: column; gap: 0.35rem; flex: 1; }
+  .nav-item {
+    width: 100%; text-align: left; background: none; border: none; color: var(--text);
+    padding: 0.7rem 0.85rem; border-radius: 10px; font-size: 0.92rem; font-weight: 500;
+    cursor: pointer; display: flex; align-items: center; gap: 0.65rem;
+  }
+  .nav-item:hover { background: var(--surface-2); }
+  .nav-item.active { background: var(--primary-soft); color: var(--primary); font-weight: 700; }
+  .drawer-footer {
+    border-top: 1px solid var(--border); padding-top: 0.75rem;
+    display: flex; flex-direction: column; gap: 0.5rem;
+  }
+  .drawer-action {
+    width: 100%; padding: 0.6rem 0.75rem; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text); font-size: 0.82rem; font-weight: 600;
+    cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  }
+  .drawer-action:hover { border-color: var(--primary); }
+
+  /* Main Container */
+  main { max-width: 1120px; margin: 0 auto; padding: 1rem; }
+  .tab-section { display: none; }
+  .tab-section.active { display: block; }
+
+  /* KPI Grid */
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+    gap: 0.75rem; margin-bottom: 1.25rem;
+  }
+  .kpi-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 0.9rem 1rem; box-shadow: var(--shadow);
+  }
+  .kpi-label { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+  .kpi-value { font-size: 1.35rem; font-weight: 800; margin-top: 0.25rem; }
+  .kpi-sub { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.2rem; }
+
+  /* Cards & Panels */
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 1rem; box-shadow: var(--shadow); margin-bottom: 1rem;
+  }
+  .card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 0.85rem; flex-wrap: wrap; gap: 0.5rem;
+  }
+  .card-title { font-size: 1rem; font-weight: 700; }
+
+  /* Buttons & Inputs */
+  .btn {
+    padding: 0.55rem 0.95rem; border-radius: 8px; border: none; font-size: 0.85rem; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; transition: 0.15s;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-outline { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+  .btn-outline:hover { border-color: var(--primary); }
+  .btn-sm { padding: 0.35rem 0.6rem; font-size: 0.78rem; }
+  .btn-danger { background: var(--danger-soft); color: var(--danger); }
+
+  .form-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 0.65rem; align-items: end;
+  }
+  .field label { display: block; font-size: 0.75rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.25rem; }
+  .field input, .field select {
+    width: 100%; padding: 0.5rem 0.65rem; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text); font-size: 0.88rem;
+  }
+  .field input:focus, .field select:focus { outline: none; border-color: var(--primary); }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; max-height: 520px; border: 1px solid var(--border); border-radius: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  th {
+    position: sticky; top: 0; background: var(--surface-2); color: var(--text-muted);
+    font-weight: 700; text-align: left; padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--border);
+    white-space: nowrap; z-index: 5;
+  }
+  td { padding: 0.55rem 0.75rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  tr:hover td { background: var(--surface-2); }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* Charts */
+  .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; }
+  .chart-box { position: relative; height: 240px; width: 100%; }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 80;
+    display: none; align-items: center; justify-content: center; padding: 1rem;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    width: 100%; max-width: 440px; padding: 1.25rem; box-shadow: var(--shadow);
+  }
+  .modal-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.85rem; }
+
+  /* Status toast */
+  .toast {
+    position: fixed; bottom: 1rem; right: 1rem; background: var(--text); color: var(--bg);
+    padding: 0.6rem 1rem; border-radius: 8px; font-size: 0.82rem; font-weight: 600;
+    z-index: 100; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <button class="hamburger-btn" id="btnMenu" aria-label="Menú">☰</button>
+    <div>
+      <div class="car-title" id="hdrModel">SEAT Ibiza 1.0 FR Plus</div>
+      <div class="car-subtitle">
+        <span class="badge-plate" id="hdrPlate">3796 KYM</span>
+        <span id="hdrKm">62.675 km</span>
+        <span>·</span>
+        <span id="hdrAge">7 años</span>
+      </div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div id="itvBadge" class="itv-pill itv-ok" onclick="switchTab('config')" title="Configurar ITV">
+      <span>ITV:</span> <strong id="itvText">--</strong>
+    </div>
+    <button class="btn btn-primary btn-sm" onclick="switchTab('consumo'); document.getElementById('repKm').focus();">+ Repostaje</button>
+  </div>
+</header>
+
+<!-- Navigation Drawer -->
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-header">
+    <strong style="font-size:0.95rem;">Control Vehículo</strong>
+    <button class="hamburger-btn" id="btnCloseMenu" style="width:32px;height:32px;font-size:1rem;">✕</button>
+  </div>
+  <ul class="nav-list">
+    <li><button class="nav-item active" data-tab="resumen" onclick="switchTab('resumen')">📊 Resumen y Costes</button></li>
+    <li><button class="nav-item" data-tab="consumo" onclick="switchTab('consumo')">⛽ Repostajes y Consumo</button></li>
+    <li><button class="nav-item" data-tab="mantenimiento" onclick="switchTab('mantenimiento')">🔧 Mantenimiento y Piezas</button></li>
+    <li><button class="nav-item" data-tab="impuestos" onclick="switchTab('impuestos')">🛡️ Seguro e Impuestos</button></li>
+    <li><button class="nav-item" data-tab="config" onclick="switchTab('config')">⚙️ Ajustes, ITV y Nube</button></li>
+  </ul>
+  <div class="drawer-footer">
+    <button class="drawer-action" onclick="toggleTheme()">
+      <span>Tema visual</span>
+      <span id="themeLabel">Auto</span>
+    </button>
+    <button class="drawer-action" onclick="exportJSON()">
+      <span>Exportar copia JSON</span>
+      <span>⬇️</span>
+    </button>
+    <label class="drawer-action" style="cursor:pointer;">
+      <span>Importar JSON</span>
+      <span>⬆️</span>
+      <input type="file" accept=".json" style="display:none" onchange="importJSON(event)">
+    </label>
+  </div>
+</aside>
+
+<main>
+  <!-- TAB 1: RESUMEN Y GASTO TOTAL -->
+  <section id="tab-resumen" class="tab-section active">
+    <div class="kpi-grid" id="resumenKpis"></div>
+
+    <div class="charts-grid">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Distribución del Gasto Total</span></div>
+        <div class="chart-box"><canvas id="chartGastos"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Evolución Consumo (L/100 km)</span></div>
+        <div class="chart-box"><canvas id="chartConsumo"></canvas></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Desglose Económico Completo</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Concepto</th>
+              <th class="num">Importe (€)</th>
+              <th class="num">% sobre Total</th>
+              <th class="num">Coste / km</th>
+            </tr>
+          </thead>
+          <tbody id="tablaDesglose"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: CONSUMO Y REPOSTAJES -->
+  <section id="tab-consumo" class="tab-section">
+    <div class="kpi-grid" id="consumoKpis"></div>
+
+    <div class="card">
+      <div class="card-header"><span class="card-title">Nuevo Repostaje</span></div>
+      <form class="form-grid" onsubmit="addRepostaje(event)">
+        <div class="field">
+          <label>Fecha</label>
+          <input type="date" id="repFecha" required>
+        </div>
+        <div class="field">
+          <label>Km. Totales</label>
+          <input type="number" id="repKm" placeholder="Ej. 63200" required>
+        </div>
+        <div class="field">
+          <label>Importe (€)</label>
+          <input type="number" step="0.01" id="repEuros" placeholder="Ej. 55.00" required>
+        </div>
+        <div class="field">
+          <label>Precio (€/L)</label>
+          <input type="number" step="0.001" id="repPrecio" placeholder="Ej. 1.529" required>
+        </div>
+        <div class="field">
+          <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">Guardar</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Historial de Repostajes (<span id="countRep">0</span>)</span>
+        <input type="text" id="filterRep" placeholder="Buscar año o km..." oninput="renderConsumoTable()" style="padding:0.4rem 0.65rem; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-size:0.82rem;">
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th class="num">Km. Totales</th>
+              <th class="num">Euros</th>
+              <th class="num">€/Litro</th>
+              <th class="num">Litros</th>
+              <th class="num">Km. Recorr.</th>
+              <th class="num">L/100</th>
+              <th class="num">Prom. L/100</th>
+              <th class="num">Días</th>
+              <th class="num">Km/día</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tablaRepostajes"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: MANTENIMIENTO Y CONTROL DE PIEZAS -->
+  <section id="tab-mantenimiento" class="tab-section">
+    <div class="card">
+      <div class="card-header"><span class="card-title">Registrar Operación de Taller / Mantenimiento</span></div>
+      <form class="form-grid" onsubmit="addMantenimiento(event)">
+        <div class="field">
+          <label>Fecha</label>
+          <input type="date" id="mantFecha" required>
+        </div>
+        <div class="field" style="grid-column: span 2;">
+          <label>Operación realizada</label>
+          <input type="text" id="mantOp" placeholder="Ej. Revisión y cambio de aceite" required list="opSuggestions">
+          <datalist id="opSuggestions">
+            <option value="Cambio de aceite y filtro">
+            <option value="Revisión general">
+            <option value="Cambio neumáticos delanteros">
+            <option value="Cambio neumáticos traseros">
+            <option value="Cambio líquido de frenos">
+            <option value="Cambio filtro de aire">
+            <option value="Cambio filtro de habitáculo">
+            <option value="Cambio de bujías">
+            <option value="Cambio batería">
+          </datalist>
+        </div>
+        <div class="field">
+          <label>Km. actuales</label>
+          <input type="number" id="mantKm" placeholder="Ej. 63000" required>
+        </div>
+        <div class="field">
+          <label>Gasto (€)</label>
+          <input type="number" step="0.01" id="mantGasto" placeholder="Ej. 180.00" required>
+        </div>
+        <div class="field">
+          <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">Añadir</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Historial de Intervenciones (<span id="totalMantCost">0 €</span>)</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Operación</th>
+              <th class="num">Km.</th>
+              <th class="num">Km. desde anterior</th>
+              <th class="num">Gasto (€)</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tablaMantenimiento"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Control Detallado de Componentes (Hoja "Mant. detallado")</span>
+        <span style="font-size:0.75rem; color:var(--text-muted);">Pulsa en cualquier fila para actualizar su último cambio</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Componente</th>
+              <th>Última Fecha</th>
+              <th class="num">Último Km.</th>
+              <th class="num">Km. transcurridos</th>
+              <th>Estado / Intervalo ref.</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tablaComponentes"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: SEGURO E IMPUESTO DE CIRCULACIÓN -->
+  <section id="tab-impuestos" class="tab-section">
+    <div class="charts-grid">
+      <!-- Seguro -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Seguro del Vehículo (<span id="totalSeguro">0 €</span>)</span>
+        </div>
+        <form class="form-grid" style="margin-bottom:0.85rem;" onsubmit="addSeguro(event)">
+          <div class="field"><label>Fecha</label><input type="date" id="segFecha" required></div>
+          <div class="field"><label>Importe (€)</label><input type="number" step="0.01" id="segEuros" placeholder="Ej. 437.00" required></div>
+          <div class="field"><button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">Añadir</button></div>
+        </form>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Fecha</th><th class="num">Importe (€)</th><th></th></tr></thead>
+            <tbody id="tablaSeguro"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Impuesto Circulación -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Impuesto de Circulación (<span id="totalImpuesto">0 €</span>)</span>
+        </div>
+        <form class="form-grid" style="margin-bottom:0.85rem;" onsubmit="addImpuesto(event)">
+          <div class="field"><label>Fecha</label><input type="date" id="impFecha" required></div>
+          <div class="field"><label>Importe (€)</label><input type="number" step="0.01" id="impEuros" value="12.62" required></div>
+          <div class="field"><button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">Añadir</button></div>
+        </form>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Fecha</th><th class="num">Importe (€)</th><th></th></tr></thead>
+            <tbody id="tablaImpuesto"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: CONFIGURACIÓN, ITV Y GOOGLE DRIVE -->
+  <section id="tab-config" class="tab-section">
+    <div class="card">
+      <div class="card-header"><span class="card-title">Datos del Vehículo y Alertas ITV</span></div>
+      <form class="form-grid" onsubmit="saveConfig(event)">
+        <div class="field">
+          <label>Modelo</label>
+          <input type="text" id="cfgModelo" required>
+        </div>
+        <div class="field">
+          <label>Matrícula</label>
+          <input type="text" id="cfgMatricula" required>
+        </div>
+        <div class="field">
+          <label>Valor compra con imp. (€)</label>
+          <input type="number" step="0.01" id="cfgCompra" required>
+        </div>
+        <div class="field">
+          <label>Capacidad depósito (L)</label>
+          <input type="number" step="0.1" id="cfgDeposito" required>
+        </div>
+        <div class="field">
+          <label>Próximo vencimiento ITV</label>
+          <input type="date" id="cfgItv" required>
+        </div>
+        <div class="field">
+          <label>Aviso proximidad (días)</label>
+          <input type="number" id="cfgItvDias" required>
+        </div>
+        <div class="field">
+          <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">Guardar cambios</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="card-title">Sincronización con Google Drive (OAuth)</span></div>
+      <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:0.85rem;">
+        Conecta tu Client ID de Google Cloud (el mismo proyecto usado en tus apps de Contabilidad/Marcajes) para guardar y sincronizar automáticamente <code>mantenimiento_ibiza.json</code> en tu Drive.
+      </p>
+      <div class="form-grid" style="margin-bottom:0.85rem;">
+        <div class="field" style="grid-column: span 2;">
+          <label>Google OAuth Client ID</label>
+          <input type="text" id="cfgClientId" placeholder="xxxx.apps.googleusercontent.com">
+        </div>
+        <div class="field">
+          <button type="button" class="btn btn-outline" style="width:100%; justify-content:center;" onclick="saveClientId()">Guardar ID</button>
+        </div>
+      </div>
+      <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+        <button type="button" class="btn btn-primary" onclick="connectDrive()">Conectar Google Drive</button>
+        <button type="button" class="btn btn-outline" id="btnSyncUp" onclick="syncToDrive()" disabled>Subir a Drive</button>
+        <button type="button" class="btn btn-outline" id="btnSyncDown" onclick="syncFromDrive()" disabled>Descargar de Drive</button>
+        <span id="driveStatus" style="font-size:0.8rem; color:var(--text-muted);">No conectado</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="card-title">Restaurar datos originales del Excel</span></div>
+      <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:0.75rem;">
+        Si quieres volver al estado exacto del archivo <strong>Mantenimiento Ibiza.xlsx</strong> (115 repostajes hasta el 29/10/2026), pulsa el botón inferior.
+      </p>
+      <button type="button" class="btn btn-danger" onclick="resetToExcel()">Restaurar datos originales del Excel</button>
+    </div>
+  </section>
+</main>
+
+<!-- Modal para editar componente detallado -->
+<div class="modal-backdrop" id="compModal">
+  <div class="modal">
+    <div class="modal-title" id="compModalTitle">Actualizar Componente</div>
+    <form onsubmit="saveComponente(event)">
+      <input type="hidden" id="compIndex">
+      <div class="field" style="margin-bottom:0.75rem;">
+        <label>Fecha del último cambio</label>
+        <input type="date" id="compFecha">
+      </div>
+      <div class="field" style="margin-bottom:1rem;">
+        <label>Kilómetros en el cambio</label>
+        <input type="number" id="compKm" placeholder="Ej. 49500">
+      </div>
+      <div style="display:flex; gap:0.5rem; justify-content:flex-end;">
+        <button type="button" class="btn btn-outline" onclick="closeCompModal()">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Guardar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const EXCEL_INITIAL_DATA = {"vehiculo": {"modelo": "SEAT Ibiza 1.0 FR Plus 115 CV", "matricula": "3796 KYM", "valorCompra": 17631.9, "capacidadDeposito": 47, "vencimientoITV": "2027-06-28", "diasProximidadITV": 60}, "repostajes": [{"fecha": "2019-07-04", "km": 14, "euros": 44.51, "precioLitro": 1.359}, {"fecha": "2019-07-19", "km": 484, "euros": 42.52, "precioLitro": 1.181}, {"fecha": "2019-08-21", "km": 953, "euros": 40.93, "precioLitro": 1.137}, {"fecha": "2019-09-10", "km": 1495, "euros": 41.96, "precioLitro": 1.134}, {"fecha": "2019-09-30", "km": 2062, "euros": 44.27, "precioLitro": 1.165}, {"fecha": "2019-10-19", "km": 2599, "euros": 43.01, "precioLitro": 1.145}, {"fecha": "2019-11-05", "km": 3144, "euros": 41.0, "precioLitro": 1.145}, {"fecha": "2019-11-22", "km": 3694, "euros": 44.68, "precioLitro": 1.153}, {"fecha": "2019-12-13", "km": 4234, "euros": 43.0, "precioLitro": 1.151}, {"fecha": "2020-01-13", "km": 4779, "euros": 43.0, "precioLitro": 1.173}, {"fecha": "2020-01-30", "km": 5318, "euros": 43.5, "precioLitro": 1.163}, {"fecha": "2020-02-18", "km": 5879, "euros": 43.0, "precioLitro": 1.154}, {"fecha": "2020-03-06", "km": 6455, "euros": 41.01, "precioLitro": 1.105}, {"fecha": "2020-07-03", "km": 6830, "euros": 27.0, "precioLitro": 0.987}, {"fecha": "2021-01-28", "km": 7327, "euros": 41.0, "precioLitro": 1.083}, {"fecha": "2021-02-22", "km": 7929, "euros": 43.84, "precioLitro": 1.124}, {"fecha": "2021-03-19", "km": 8405, "euros": 44.37, "precioLitro": 1.183}, {"fecha": "2021-04-16", "km": 8893, "euros": 43.0, "precioLitro": 1.174}, {"fecha": "2021-05-03", "km": 9450, "euros": 46.01, "precioLitro": 1.183}, {"fecha": "2021-05-20", "km": 10031, "euros": 46.0, "precioLitro": 1.189}, {"fecha": "2021-06-07", "km": 10602, "euros": 43.02, "precioLitro": 1.189}, {"fecha": "2021-06-28", "km": 11197, "euros": 56.57, "precioLitro": 1.414}, {"fecha": "2021-07-19", "km": 11784, "euros": 50.04, "precioLitro": 1.255}, {"fecha": "2021-08-06", "km": 12352, "euros": 47.04, "precioLitro": 1.255}, {"fecha": "2021-09-14", "km": 12926, "euros": 49.35, "precioLitro": 1.265}, {"fecha": "2021-10-01", "km": 13450, "euros": 46.72, "precioLitro": 1.275}, {"fecha": "2021-10-22", "km": 13987, "euros": 51.0, "precioLitro": 1.345}, {"fecha": "2021-11-08", "km": 14523, "euros": 52.0, "precioLitro": 1.373}, {"fecha": "2021-11-24", "km": 15048, "euros": 49.05, "precioLitro": 1.345}, {"fecha": "2021-12-17", "km": 15562, "euros": 48.01, "precioLitro": 1.315}, {"fecha": "2021-12-29", "km": 16102, "euros": 48.04, "precioLitro": 1.305}, {"fecha": "2022-01-19", "km": 16659, "euros": 52.0, "precioLitro": 1.345}, {"fecha": "2022-01-31", "km": 17210, "euros": 50.54, "precioLitro": 1.384}, {"fecha": "2022-02-17", "km": 17768, "euros": 57.02, "precioLitro": 1.445}, {"fecha": "2022-03-06", "km": 18215, "euros": 48.01, "precioLitro": 1.515}, {"fecha": "2022-03-17", "km": 18804, "euros": 62.3, "precioLitro": 1.639}, {"fecha": "2022-04-06", "km": 19351, "euros": 55.27, "precioLitro": 1.62}, {"fecha": "2022-04-25", "km": 19912, "euros": 42.51, "precioLitro": 1.419}, {"fecha": "2022-05-10", "km": 20331, "euros": 55.6, "precioLitro": 1.479}, {"fecha": "2022-05-27", "km": 20869, "euros": 64.17, "precioLitro": 1.79}, {"fecha": "2022-06-14", "km": 21455, "euros": 66.66, "precioLitro": 1.753}, {"fecha": "2022-06-30", "km": 22027, "euros": 67.98, "precioLitro": 1.76}, {"fecha": "2022-07-19", "km": 22612, "euros": 65.25, "precioLitro": 1.673}, {"fecha": "2022-08-18", "km": 23152, "euros": 58.35, "precioLitro": 1.589}, {"fecha": "2022-09-05", "km": 23722, "euros": 52.0, "precioLitro": 1.384}, {"fecha": "2022-09-18", "km": 24278, "euros": 49.01, "precioLitro": 1.284}, {"fecha": "2022-10-07", "km": 24824, "euros": 49.0, "precioLitro": 1.343}, {"fecha": "2022-10-25", "km": 25384, "euros": 52.01, "precioLitro": 1.388}, {"fecha": "2022-11-16", "km": 25954, "euros": 53.73, "precioLitro": 1.388}, {"fecha": "2022-12-02", "km": 26496, "euros": 50.0, "precioLitro": 1.322}, {"fecha": "2022-12-23", "km": 27043, "euros": 44.54, "precioLitro": 1.172}, {"fecha": "2023-01-20", "km": 27569, "euros": 52.95, "precioLitro": 1.431}, {"fecha": "2023-02-07", "km": 28085, "euros": 56.73, "precioLitro": 1.493}, {"fecha": "2023-02-25", "km": 28599, "euros": 54.7, "precioLitro": 1.474}, {"fecha": "2023-03-17", "km": 29186, "euros": 59.01, "precioLitro": 1.491}, {"fecha": "2023-04-12", "km": 29719, "euros": 55.01, "precioLitro": 1.492}, {"fecha": "2023-04-28", "km": 30251, "euros": 54.53, "precioLitro": 1.464}, {"fecha": "2023-05-19", "km": 30806, "euros": 53.0, "precioLitro": 1.394}, {"fecha": "2023-06-07", "km": 31365, "euros": 54.41, "precioLitro": 1.404}, {"fecha": "2023-06-28", "km": 31890, "euros": 52.73, "precioLitro": 1.425}, {"fecha": "2023-07-18", "km": 32383, "euros": 54.89, "precioLitro": 1.444}, {"fecha": "2023-08-07", "km": 32922, "euros": 57.0, "precioLitro": 1.504}, {"fecha": "2023-09-10", "km": 33451, "euros": 58.67, "precioLitro": 1.544}, {"fecha": "2023-09-29", "km": 34019, "euros": 61.0, "precioLitro": 1.582}, {"fecha": "2023-10-18", "km": 34587, "euros": 55.01, "precioLitro": 1.468}, {"fecha": "2023-11-07", "km": 35152, "euros": 54.0, "precioLitro": 1.443}, {"fecha": "2023-11-25", "km": 35711, "euros": 53.73, "precioLitro": 1.414}, {"fecha": "2023-12-19", "km": 36271, "euros": 51.0, "precioLitro": 1.363}, {"fecha": "2024-01-09", "km": 36834, "euros": 49.43, "precioLitro": 1.373}, {"fecha": "2024-01-30", "km": 37405, "euros": 52.97, "precioLitro": 1.394}, {"fecha": "2024-02-20", "km": 37954, "euros": 54.04, "precioLitro": 1.422}, {"fecha": "2024-03-10", "km": 38530, "euros": 56.0, "precioLitro": 1.461}, {"fecha": "2024-04-10", "km": 39088, "euros": 57.05, "precioLitro": 1.501}, {"fecha": "2024-04-30", "km": 39667, "euros": 55.94, "precioLitro": 1.512}, {"fecha": "2024-05-24", "km": 40227, "euros": 55.14, "precioLitro": 1.451}, {"fecha": "2024-06-11", "km": 40787, "euros": 53.66, "precioLitro": 1.412}, {"fecha": "2024-07-08", "km": 41376, "euros": 52.0, "precioLitro": 1.431}, {"fecha": "2024-07-26", "km": 41916, "euros": 52.02, "precioLitro": 1.414}, {"fecha": "2024-08-30", "km": 42504, "euros": 51.0, "precioLitro": 1.342}, {"fecha": "2024-09-26", "km": 43078, "euros": 49.0, "precioLitro": 1.271}, {"fecha": "2024-10-16", "km": 43681, "euros": 49.63, "precioLitro": 1.306}, {"fecha": "2024-11-11", "km": 44287, "euros": 51.0, "precioLitro": 1.338}, {"fecha": "2024-11-29", "km": 44875, "euros": 49.47, "precioLitro": 1.337}, {"fecha": "2024-12-19", "km": 45445, "euros": 50.59, "precioLitro": 1.337}, {"fecha": "2025-01-14", "km": 46026, "euros": 52.0, "precioLitro": 1.386}, {"fecha": "2025-02-03", "km": 46596, "euros": 51.02, "precioLitro": 1.392}, {"fecha": "2025-02-21", "km": 47182, "euros": 54.0, "precioLitro": 1.392}, {"fecha": "2025-03-18", "km": 47772, "euros": 51.0, "precioLitro": 1.312}, {"fecha": "2025-04-04", "km": 48376, "euros": 50.02, "precioLitro": 1.325}, {"fecha": "2025-04-28", "km": 48944, "euros": 47.01, "precioLitro": 1.276}, {"fecha": "2025-05-20", "km": 49490, "euros": 46.73, "precioLitro": 1.263}, {"fecha": "2025-06-04", "km": 50051, "euros": 47.21, "precioLitro": 1.276}, {"fecha": "2025-06-26", "km": 50580, "euros": 49.02, "precioLitro": 1.318}, {"fecha": "2025-07-18", "km": 51132, "euros": 49.02, "precioLitro": 1.294}, {"fecha": "2025-08-06", "km": 51689, "euros": 47.19, "precioLitro": 1.287}, {"fecha": "2025-09-06", "km": 52240, "euros": 49.0, "precioLitro": 1.296}, {"fecha": "2025-09-29", "km": 52807, "euros": 50.01, "precioLitro": 1.302}, {"fecha": "2025-10-16", "km": 53372, "euros": 50.0, "precioLitro": 1.282}, {"fecha": "2025-11-12", "km": 53938, "euros": 47.0, "precioLitro": 1.294}, {"fecha": "2025-12-02", "km": 54492, "euros": 49.03, "precioLitro": 1.31}, {"fecha": "2025-12-25", "km": 55044, "euros": 45.34, "precioLitro": 1.233}, {"fecha": "2026-01-18", "km": 55593, "euros": 45.84, "precioLitro": 1.239}, {"fecha": "2026-02-06", "km": 56136, "euros": 46.0, "precioLitro": 1.276}, {"fecha": "2026-02-26", "km": 56691, "euros": 47.69, "precioLitro": 1.289}, {"fecha": "2026-03-18", "km": 57249, "euros": 60.0, "precioLitro": 1.583}, {"fecha": "2026-04-11", "km": 57807, "euros": 49.01, "precioLitro": 1.382}, {"fecha": "2026-05-01", "km": 58368, "euros": 49.01, "precioLitro": 1.327}, {"fecha": "2026-05-21", "km": 58905, "euros": 53.9, "precioLitro": 1.404}, {"fecha": "2026-06-12", "km": 59467, "euros": 47.08, "precioLitro": 1.267}, {"fecha": "2026-07-09", "km": 59999, "euros": 48.6, "precioLitro": 1.302}, {"fecha": "2026-07-31", "km": 60501, "euros": 48.0, "precioLitro": 1.418}, {"fecha": "2026-08-30", "km": 61044, "euros": 57.76, "precioLitro": 1.52}, {"fecha": "2026-09-18", "km": 61585, "euros": 60.0, "precioLitro": 1.706}, {"fecha": "2026-10-09", "km": 62122, "euros": 61.29, "precioLitro": 1.596}, {"fecha": "2026-10-29", "km": 62675, "euros": 55.02, "precioLitro": 1.495}], "mantenimientos": [{"fecha": "2022-11-03", "operacion": "Cambio neumáticos traseros", "km": 25900, "gasto": 409.46}, {"fecha": "2025-05-26", "operacion": "Revision y cambio de aceite", "km": 49500, "gasto": 418.01}, {"fecha": "2025-06-02", "operacion": "Cambio neumáticos delanteros", "km": 50000, "gasto": 411.25}, {"fecha": "2026-06-04", "operacion": "Revision sin cambio de aceite", "km": 59281, "gasto": 195.0}], "impuestos": [{"fecha": "2020-06-03", "euros": 12.62}, {"fecha": "2021-06-03", "euros": 12.62}, {"fecha": "2022-06-03", "euros": 12.62}, {"fecha": "2023-06-03", "euros": 12.62}, {"fecha": "2024-06-03", "euros": 12.62}, {"fecha": "2025-03-04", "euros": 12.62}, {"fecha": "2025-06-02", "euros": 12.62}, {"fecha": "2026-03-02", "euros": 12.62}, {"fecha": "2026-06-02", "euros": 12.62}], "seguros": [{"fecha": "2020-06-15", "euros": 625.0}, {"fecha": "2021-06-16", "euros": 615.0}, {"fecha": "2022-06-18", "euros": 600.0}, {"fecha": "2023-04-20", "euros": 521.03}, {"fecha": "2024-04-16", "euros": 516.38}, {"fecha": "2025-05-16", "euros": 560.29}]};
+
+const DEFAULT_COMPONENTES = [
+  { nombre: "Cambio de Aceite", fecha: "2025-05-26", km: 49500, intervaloKm: 15000, intervaloMeses: 12 },
+  { nombre: "Cambio Filtro de Aceite", fecha: "2025-05-26", km: 49500, intervaloKm: 15000, intervaloMeses: 12 },
+  { nombre: "Cambio Líq. de Frenos", fecha: "", km: null, intervaloKm: 60000, intervaloMeses: 24 },
+  { nombre: "Cambio Filtro de Aire", fecha: "", km: null, intervaloKm: 30000, intervaloMeses: 24 },
+  { nombre: "Cambio de Bujías", fecha: "", km: null, intervaloKm: 60000, intervaloMeses: 48 },
+  { nombre: "Cambio Batería", fecha: "", km: null, intervaloKm: null, intervaloMeses: 60 },
+  { nombre: "Cambio Filtro de Habitáculo", fecha: "", km: null, intervaloKm: 30000, intervaloMeses: 24 },
+  { nombre: "Neumáticos Delanteros", fecha: "2025-06-02", km: 50000, intervaloKm: 40000, intervaloMeses: null },
+  { nombre: "Neumáticos Traseros", fecha: "2022-11-03", km: 25900, intervaloKm: 45000, intervaloMeses: null }
+];
+
+const STORAGE_KEY = 'ibiza_mantenimiento_v1';
+const THEME_KEY = 'ibiza_theme_v1';
+const CLIENT_ID_KEY = 'ibiza_gdrive_client_id';
+
+let appData = loadData();
+let chartGastosInstance = null;
+let chartConsumoInstance = null;
+let gdriveToken = null;
+let tokenClient = null;
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (!parsed.componentes) parsed.componentes = JSON.parse(JSON.stringify(DEFAULT_COMPONENTES));
+      return parsed;
+    }
+  } catch (e) { console.error(e); }
+  const clone = JSON.parse(JSON.stringify(EXCEL_INITIAL_DATA));
+  clone.componentes = JSON.parse(JSON.stringify(DEFAULT_COMPONENTES));
+  return clone;
+}
+
+function saveData() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+  renderAll();
+  if (gdriveToken) syncToDrive(true);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+// Formatting helpers
+const fmtEur = v => v.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+const fmtNum = (v, d=2) => v.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d });
+const fmtInt = v => Math.round(v).toLocaleString('es-ES');
+function fmtDate(iso) {
+  if (!iso) return '—';
+  const [y, m, d] = iso.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+// Navigation & Drawer
+const drawer = document.getElementById('drawer');
+const backdrop = document.getElementById('drawerBackdrop');
+document.getElementById('btnMenu').onclick = () => { drawer.classList.add('open'); backdrop.classList.add('open'); };
+document.getElementById('btnCloseMenu').onclick = closeDrawer;
+backdrop.onclick = closeDrawer;
+function closeDrawer() { drawer.classList.remove('open'); backdrop.classList.remove('open'); }
+
+function switchTab(tabId) {
+  document.querySelectorAll('.tab-section').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + tabId).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.tab === tabId);
+  });
+  closeDrawer();
+  if (tabId === 'resumen') renderCharts();
+}
+
+// Theme
+function applyTheme() {
+  const saved = localStorage.getItem(THEME_KEY) || 'auto';
+  if (saved === 'auto') {
+    document.documentElement.removeAttribute('data-theme');
+    document.getElementById('themeLabel').textContent = 'Auto';
+  } else {
+    document.documentElement.setAttribute('data-theme', saved);
+    document.getElementById('themeLabel').textContent = saved === 'dark' ? 'Oscuro' : 'Claro';
+  }
+}
+function toggleTheme() {
+  const curr = localStorage.getItem(THEME_KEY) || 'auto';
+  const next = curr === 'auto' ? 'dark' : (curr === 'dark' ? 'light' : 'auto');
+  localStorage.setItem(THEME_KEY, next);
+  applyTheme();
+  renderCharts();
+}
+
+// Core Calculations matching Excel formulas
+function computeMetrics() {
+  const reps = [...appData.repostajes].sort((a, b) => a.fecha.localeCompare(b.fecha) || a.km - b.km);
+  let totalEurosGas = 0;
+  let totalLitros = 0;
+  let litrosPostPrimero = 0;
+  let minCons = Infinity, maxCons = 0;
+  let minPrecio = Infinity, maxPrecio = 0;
+
+  const enrichedReps = reps.map((r, idx) => {
+    const litros = r.precioLitro > 0 ? r.euros / r.precioLitro : 0;
+    totalEurosGas += r.euros;
+    totalLitros += litros;
+    if (r.precioLitro < minPrecio) minPrecio = r.precioLitro;
+    if (r.precioLitro > maxPrecio) maxPrecio = r.precioLitro;
+
+    if (idx === 0) {
+      return { ...r, litros, kmRec: null, cons100: null, promCons: null, dias: null, kmDia: null };
+    }
+    const prev = reps[idx - 1];
+    const first = reps[0];
+    const kmRec = r.km - prev.km;
+    const kmDesdeInicio = r.km - first.km;
+    litrosPostPrimero += litros;
+
+    const cons100 = kmRec > 0 ? (litros / kmRec) * 100 : 0;
+    const promCons = kmDesdeInicio > 0 ? (litrosPostPrimero / kmDesdeInicio) * 100 : 0;
+    if (cons100 > 0 && cons100 < minCons) minCons = cons100;
+    if (cons100 > maxCons) maxCons = cons100;
+
+    const d1 = new Date(prev.fecha);
+    const d2 = new Date(r.fecha);
+    const dias = Math.max(0, Math.round((d2 - d1) / 86400000));
+    const kmDia = dias === 0 ? kmRec : kmRec / dias;
+
+    return { ...r, litros, kmRec, cons100, promCons, dias, kmDia };
+  });
+
+  const kmInicial = reps.length ? reps[0].km : 0;
+  const kmActual = Math.max(
+    reps.length ? reps[reps.length - 1].km : 0,
+    ...appData.mantenimientos.map(m => m.km || 0)
+  );
+  const kmRecorridos = Math.max(0, kmActual - kmInicial);
+  const consumoMedio = kmRecorridos > 0 ? (litrosPostPrimero / kmRecorridos) * 100 : 0;
+
+  const diasTotales = reps.length > 1
+    ? Math.max(1, Math.round((new Date(reps[reps.length - 1].fecha) - new Date(reps[0].fecha)) / 86400000))
+    : 1;
+  const kmPorDia = kmRecorridos / diasTotales;
+  const kmPorAnio = kmPorDia * 365;
+
+  const deposito = appData.vehiculo.capacidadDeposito || 47;
+  const autonomiaMedia = consumoMedio > 0 ? (deposito / consumoMedio) * 100 : 0;
+  const autonomiaMax = minCons < Infinity ? (deposito / minCons) * 100 : 0;
+  const autonomiaMin = maxCons > 0 ? (deposito / maxCons) * 100 : 0;
+
+  const eurosPostPrimero = reps.length > 0 ? totalEurosGas - reps[0].euros : 0;
+  const costeKmGasolina = kmRecorridos > 0 ? eurosPostPrimero / kmRecorridos : 0;
+
+  const totalMant = appData.mantenimientos.reduce((s, m) => s + (m.gasto || 0), 0);
+  const totalImp = appData.impuestos.reduce((s, i) => s + (i.euros || 0), 0);
+  const totalSeg = appData.seguros.reduce((s, g) => s + (g.euros || 0), 0);
+  const compra = appData.vehiculo.valorCompra || 0;
+  const gastoTotal = compra + totalEurosGas + totalMant + totalImp + totalSeg;
+
+  const denomKm = kmRecorridos + autonomiaMedia;
+  const costeKmMomentaneo = denomKm > 0 ? gastoTotal / denomKm : 0;
+  const costeKm100k = (compra / 100000) + (denomKm > 0 ? (gastoTotal - compra) / denomKm : 0);
+  const costeDiario = kmPorDia * costeKm100k;
+
+  return {
+    enrichedReps,
+    kmInicial, kmActual, kmRecorridos,
+    totalEurosGas, totalLitros, consumoMedio,
+    minCons: minCons === Infinity ? 0 : minCons, maxCons,
+    minPrecio: minPrecio === Infinity ? 0 : minPrecio, maxPrecio,
+    diasTotales, kmPorDia, kmPorAnio,
+    autonomiaMedia, autonomiaMax, autonomiaMin,
+    costeKmGasolina,
+    compra, totalMant, totalImp, totalSeg, gastoTotal,
+    costeKmMomentaneo, costeKm100k, costeDiario
+  };
+}
+
+function renderHeader(m) {
+  document.getElementById('hdrModel').textContent = appData.vehiculo.modelo;
+  document.getElementById('hdrPlate').textContent = appData.vehiculo.matricula;
+  document.getElementById('hdrKm').textContent = fmtInt(m.kmActual) + ' km';
+
+  if (appData.repostajes.length > 0) {
+    const start = new Date(appData.repostajes[0].fecha);
+    const now = new Date();
+    let years = now.getFullYear() - start.getFullYear();
+    let months = now.getMonth() - start.getMonth();
+    if (months < 0) { years--; months += 12; }
+    document.getElementById('hdrAge').textContent = `${years}a ${months}m`;
+  }
+
+  // ITV status
+  const itvDate = new Date(appData.vehiculo.vencimientoITV);
+  const today = new Date();
+  today.setHours(0,0,0,0);
+  const diffDays = Math.round((itvDate - today) / 86400000);
+  const badge = document.getElementById('itvBadge');
+  const txt = document.getElementById('itvText');
+  badge.className = 'itv-pill';
+  if (diffDays < 0) {
+    badge.classList.add('itv-danger');
+    txt.textContent = `Caducada (${Math.abs(diffDays)}d)`;
+  } else if (diffDays <= (appData.vehiculo.diasProximidadITV || 60)) {
+    badge.classList.add('itv-warn');
+    txt.textContent = `En ${diffDays} días (${fmtDate(appData.vehiculo.vencimientoITV)})`;
+  } else {
+    badge.classList.add('itv-ok');
+    txt.textContent = `${fmtDate(appData.vehiculo.vencimientoITV)} (${diffDays}d)`;
+  }
+}
+
+function renderResumen(m) {
+  document.getElementById('resumenKpis').innerHTML = `
+    <div class="kpi-card">
+      <div class="kpi-label">Gasto Total Acumulado</div>
+      <div class="kpi-value">${fmtEur(m.gastoTotal)}</div>
+      <div class="kpi-sub">Incluye compra (${fmtEur(m.compra)})</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Gasto Operativo (Sin compra)</div>
+      <div class="kpi-value">${fmtEur(m.gastoTotal - m.compra)}</div>
+      <div class="kpi-sub">Gasolina + Taller + Seguro + Imp.</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Consumo Medio</div>
+      <div class="kpi-value">${fmtNum(m.consumoMedio, 2)} L/100</div>
+      <div class="kpi-sub">Autonomía media: ${fmtInt(m.autonomiaMedia)} km</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Coste/km (Proy. 100k)</div>
+      <div class="kpi-value">${fmtNum(m.costeKm100k, 3)} €/km</div>
+      <div class="kpi-sub">Momentáneo: ${fmtNum(m.costeKmMomentaneo, 3)} €/km</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Coste Gasolina / km</div>
+      <div class="kpi-value">${fmtNum(m.costeKmGasolina, 3)} €/km</div>
+      <div class="kpi-sub">Total gasolina: ${fmtEur(m.totalEurosGas)}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Uso Anual Estimado</div>
+      <div class="kpi-value">${fmtInt(m.kmPorAnio)} km</div>
+      <div class="kpi-sub">${fmtNum(m.kmPorDia, 1)} km/día · ${fmtEur(m.costeDiario)}/día</div>
+    </div>
+  `;
+
+  const rows = [
+    { label: "Valor de compra con impuestos y seguro", val: m.compra },
+    { label: "Gasolina (" + appData.repostajes.length + " repostajes)", val: m.totalEurosGas },
+    { label: "Seguro (" + appData.seguros.length + " pólizas)", val: m.totalSeg },
+    { label: "Mantenimiento y Reparaciones (" + appData.mantenimientos.length + " op.)", val: m.totalMant },
+    { label: "Impuesto de Circulación", val: m.totalImp }
+  ];
+
+  document.getElementById('tablaDesglose').innerHTML = rows.map(r => `
+    <tr>
+      <td><strong>${r.label}</strong></td>
+      <td class="num">${fmtEur(r.val)}</td>
+      <td class="num">${m.gastoTotal > 0 ? fmtNum((r.val / m.gastoTotal) * 100, 1) : '0,0'}%</td>
+      <td class="num">${m.kmRecorridos > 0 ? fmtNum(r.val / m.kmRecorridos, 3) : '0,000'} €/km</td>
+    </tr>
+  `).join('') + `
+    <tr style="background:var(--surface-2); font-weight:800;">
+      <td>TOTAL ACUMULADO</td>
+      <td class="num">${fmtEur(m.gastoTotal)}</td>
+      <td class="num">100,0%</td>
+      <td class="num">${fmtNum(m.costeKmMomentaneo, 3)} €/km</td>
+    </tr>
+  `;
+}
+
+function renderCharts() {
+  const m = computeMetrics();
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark' ||
+    (!document.documentElement.hasAttribute('data-theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  const textColor = isDark ? '#94a3b8' : '#64748b';
+  const gridColor = isDark ? '#263147' : '#e2e8f0';
+
+  if (chartGastosInstance) chartGastosInstance.destroy();
+  const ctx1 = document.getElementById('chartGastos').getContext('2d');
+  chartGastosInstance = new Chart(ctx1, {
+    type: 'doughnut',
+    data: {
+      labels: ['Compra', 'Gasolina', 'Seguro', 'Mantenimiento', 'Imp. Circulación'],
+      datasets: [{
+        data: [m.compra, m.totalEurosGas, m.totalSeg, m.totalMant, m.totalImp],
+        backgroundColor: ['#64748b', '#e11d48', '#3b82f6', '#f59e0b', '#10b981'],
+        borderWidth: 0
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'right', labels: { color: textColor, boxWidth: 12, font: { size: 11 } } }
+      }
+    }
+  });
+
+  if (chartConsumoInstance) chartConsumoInstance.destroy();
+  const validReps = m.enrichedReps.filter(r => r.cons100 !== null).slice(-35);
+  const ctx2 = document.getElementById('chartConsumo').getContext('2d');
+  chartConsumoInstance = new Chart(ctx2, {
+    type: 'line',
+    data: {
+      labels: validReps.map(r => fmtDate(r.fecha)),
+      datasets: [
+        {
+          label: 'Consumo repostaje (L/100)',
+          data: validReps.map(r => Number(r.cons100.toFixed(2))),
+          borderColor: '#e11d48',
+          backgroundColor: 'rgba(225, 29, 72, 0.12)',
+          tension: 0.25, fill: true, pointRadius: 2.5
+        },
+        {
+          label: 'Promedio acumulado',
+          data: validReps.map(r => Number(r.promCons.toFixed(2))),
+          borderColor: '#3b82f6',
+          borderDash: [5, 5],
+          tension: 0.2, fill: false, pointRadius: 0
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: {
+        x: { ticks: { color: textColor, maxTicksLimit: 7, font: { size: 10 } }, grid: { display: false } },
+        y: { ticks: { color: textColor, font: { size: 10 } }, grid: { color: gridColor } }
+      },
+      plugins: { legend: { labels: { color: textColor, boxWidth: 12, font: { size: 11 } } } }
+    }
+  });
+}
+
+function renderConsumo(m) {
+  document.getElementById('consumoKpis').innerHTML = `
+    <div class="kpi-card">
+      <div class="kpi-label">Litros Totales</div>
+      <div class="kpi-value">${fmtNum(m.totalLitros, 1)} L</div>
+      <div class="kpi-sub">${fmtInt(m.kmRecorridos)} km recorridos</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Consumo Mín / Máx</div>
+      <div class="kpi-value">${fmtNum(m.minCons, 2)} / ${fmtNum(m.maxCons, 2)}</div>
+      <div class="kpi-sub">Media: ${fmtNum(m.consumoMedio, 2)} L/100 km</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Autonomía (47L)</div>
+      <div class="kpi-value">${fmtInt(m.autonomiaMedia)} km</div>
+      <div class="kpi-sub">Máx: ${fmtInt(m.autonomiaMax)} km · Mín: ${fmtInt(m.autonomiaMin)} km</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Precio Gasolina</div>
+      <div class="kpi-value">${fmtNum(m.minPrecio, 3)} - ${fmtNum(m.maxPrecio, 3)}</div>
+      <div class="kpi-sub">€/Litro histórico</div>
+    </div>
+  `;
+  renderConsumoTable(m);
+}
+
+function renderConsumoTable(cachedM) {
+  const m = cachedM || computeMetrics();
+  const q = (document.getElementById('filterRep').value || '').toLowerCase();
+  const list = [...m.enrichedReps].reverse().filter(r =>
+    !q || r.fecha.includes(q) || String(r.km).includes(q)
+  );
+  document.getElementById('countRep').textContent = list.length;
+
+  document.getElementById('tablaRepostajes').innerHTML = list.map(r => `
+    <tr>
+      <td>${fmtDate(r.fecha)}</td>
+      <td class="num"><strong>${fmtInt(r.km)}</strong></td>
+      <td class="num">${fmtEur(r.euros)}</td>
+      <td class="num">${fmtNum(r.precioLitro, 3)} €</td>
+      <td class="num">${fmtNum(r.litros, 2)} L</td>
+      <td class="num">${r.kmRec !== null ? fmtInt(r.kmRec) + ' km' : '<span style="color:var(--text-muted)">Depósito lleno</span>'}</td>
+      <td class="num" style="font-weight:700; color:${r.cons100 && r.cons100 > 7.5 ? 'var(--danger)' : (r.cons100 && r.cons100 < 6.4 ? 'var(--success)' : 'inherit')}">${r.cons100 !== null ? fmtNum(r.cons100, 2) : '—'}</td>
+      <td class="num">${r.promCons !== null ? fmtNum(r.promCons, 2) : '—'}</td>
+      <td class="num">${r.dias !== null ? r.dias : '—'}</td>
+      <td class="num">${r.kmDia !== null ? fmtNum(r.kmDia, 1) : '—'}</td>
+      <td class="num"><button class="btn btn-danger btn-sm" onclick="deleteRepostaje('${r.fecha}', ${r.km})" title="Eliminar">✕</button></td>
+    </tr>
+  `).join('');
+}
+
+function addRepostaje(e) {
+  e.preventDefault();
+  const fecha = document.getElementById('repFecha').value;
+  const km = parseInt(document.getElementById('repKm').value, 10);
+  const euros = parseFloat(document.getElementById('repEuros').value);
+  const precioLitro = parseFloat(document.getElementById('repPrecio').value);
+  if (!fecha || isNaN(km) || isNaN(euros) || isNaN(precioLitro)) return;
+
+  appData.repostajes.push({ fecha, km, euros, precioLitro });
+  document.getElementById('repKm').value = '';
+  document.getElementById('repEuros').value = '';
+  saveData();
+  showToast('Repostaje guardado');
+}
+
+function deleteRepostaje(fecha, km) {
+  if (!confirm(`¿Eliminar el repostaje del ${fmtDate(fecha)} (${fmtInt(km)} km)?`)) return;
+  appData.repostajes = appData.repostajes.filter(r => !(r.fecha === fecha && r.km === km));
+  saveData();
+  showToast('Repostaje eliminado');
+}
+
+// Mantenimiento
+function renderMantenimiento(m) {
+  const sorted = [...appData.mantenimientos].sort((a, b) => a.fecha.localeCompare(b.fecha) || a.km - b.km);
+  document.getElementById('totalMantCost').textContent = fmtEur(m.totalMant);
+
+  document.getElementById('tablaMantenimiento').innerHTML = sorted.map((item, idx) => {
+    const prevKm = idx === 0 ? 0 : sorted[idx - 1].km;
+    const diffKm = item.km - prevKm;
+    return `
+      <tr>
+        <td>${fmtDate(item.fecha)}</td>
+        <td><strong>${item.operacion}</strong></td>
+        <td class="num">${fmtInt(item.km)} km</td>
+        <td class="num">${fmtInt(diffKm)} km</td>
+        <td class="num"><strong>${fmtEur(item.gasto)}</strong></td>
+        <td class="num"><button class="btn btn-danger btn-sm" onclick="deleteMantenimiento(${idx})" title="Eliminar">✕</button></td>
+      </tr>
+    `;
+  }).reverse().join('');
+
+  // Componentes detallados
+  document.getElementById('tablaComponentes').innerHTML = appData.componentes.map((c, idx) => {
+    const kmTrans = c.km ? (m.kmActual - c.km) : null;
+    let estadoHtml = '<span style="color:var(--text-muted)">Sin registro</span>';
+    if (c.km && c.intervaloKm) {
+      const pct = kmTrans / c.intervaloKm;
+      if (pct >= 1) estadoHtml = `<span class="itv-pill itv-danger">Superado (${fmtInt(c.intervaloKm)} km)</span>`;
+      else if (pct >= 0.8) estadoHtml = `<span class="itv-pill itv-warn">Próximo (${fmtInt(c.intervaloKm - kmTrans)} km rest.)</span>`;
+      else estadoHtml = `<span class="itv-pill itv-ok">OK (${fmtInt(c.intervaloKm - kmTrans)} km rest.)</span>`;
+    } else if (c.fecha) {
+      estadoHtml = `<span class="itv-pill itv-ok">Registrado</span>`;
+    }
+
+    return `
+      <tr style="cursor:pointer;" onclick="openCompModal(${idx})">
+        <td><strong>${c.nombre}</strong></td>
+        <td>${fmtDate(c.fecha)}</td>
+        <td class="num">${c.km ? fmtInt(c.km) + ' km' : '—'}</td>
+        <td class="num">${kmTrans !== null ? fmtInt(kmTrans) + ' km' : '—'}</td>
+        <td>${estadoHtml}</td>
+        <td class="num"><button class="btn btn-outline btn-sm">Editar</button></td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function addMantenimiento(e) {
+  e.preventDefault();
+  const fecha = document.getElementById('mantFecha').value;
+  const operacion = document.getElementById('mantOp').value.trim();
+  const km = parseInt(document.getElementById('mantKm').value, 10);
+  const gasto = parseFloat(document.getElementById('mantGasto').value);
+  if (!fecha || !operacion || isNaN(km) || isNaN(gasto)) return;
+
+  appData.mantenimientos.push({ fecha, operacion, km, gasto });
+  document.getElementById('mantOp').value = '';
+  document.getElementById('mantKm').value = '';
+  document.getElementById('mantGasto').value = '';
+  saveData();
+  showToast('Operación de mantenimiento añadida');
+}
+
+function deleteMantenimiento(sortedIdx) {
+  const sorted = [...appData.mantenimientos].sort((a, b) => a.fecha.localeCompare(b.fecha) || a.km - b.km);
+  const target = sorted[sortedIdx];
+  if (!confirm(`¿Eliminar "${target.operacion}"?`)) return;
+  const origIdx = appData.mantenimientos.indexOf(target);
+  if (origIdx > -1) appData.mantenimientos.splice(origIdx, 1);
+  saveData();
+  showToast('Registro eliminado');
+}
+
+function openCompModal(idx) {
+  const c = appData.componentes[idx];
+  document.getElementById('compIndex').value = idx;
+  document.getElementById('compModalTitle').textContent = c.nombre;
+  document.getElementById('compFecha').value = c.fecha || new Date().toISOString().slice(0,10);
+  document.getElementById('compKm').value = c.km || '';
+  document.getElementById('compModal').classList.add('open');
+}
+function closeCompModal() { document.getElementById('compModal').classList.remove('open'); }
+function saveComponente(e) {
+  e.preventDefault();
+  const idx = parseInt(document.getElementById('compIndex').value, 10);
+  const fecha = document.getElementById('compFecha').value;
+  const kmVal = document.getElementById('compKm').value;
+  appData.componentes[idx].fecha = fecha;
+  appData.componentes[idx].km = kmVal ? parseInt(kmVal, 10) : null;
+  closeCompModal();
+  saveData();
+  showToast('Componente actualizado');
+}
+
+// Seguro e Impuestos
+function renderImpuestos(m) {
+  document.getElementById('totalSeguro').textContent = fmtEur(m.totalSeg);
+  document.getElementById('totalImpuesto').textContent = fmtEur(m.totalImp);
+
+  document.getElementById('tablaSeguro').innerHTML = [...appData.seguros]
+    .sort((a,b) => b.fecha.localeCompare(a.fecha))
+    .map(s => `
+      <tr>
+        <td>${fmtDate(s.fecha)}</td>
+        <td class="num"><strong>${fmtEur(s.euros)}</strong></td>
+        <td class="num"><button class="btn btn-danger btn-sm" onclick="deleteSeguro('${s.fecha}', ${s.euros})">✕</button></td>
+      </tr>
+    `).join('');
+
+  document.getElementById('tablaImpuesto').innerHTML = [...appData.impuestos]
+    .sort((a,b) => b.fecha.localeCompare(a.fecha))
+    .map(i => `
+      <tr>
+        <td>${fmtDate(i.fecha)}</td>
+        <td class="num"><strong>${fmtEur(i.euros)}</strong></td>
+        <td class="num"><button class="btn btn-danger btn-sm" onclick="deleteImpuesto('${i.fecha}', ${i.euros})">✕</button></td>
+      </tr>
+    `).join('');
+}
+
+function addSeguro(e) {
+  e.preventDefault();
+  const fecha = document.getElementById('segFecha').value;
+  const euros = parseFloat(document.getElementById('segEuros').value);
+  if (!fecha || isNaN(euros)) return;
+  appData.seguros.push({ fecha, euros });
+  document.getElementById('segEuros').value = '';
+  saveData();
+  showToast('Póliza de seguro añadida');
+}
+function deleteSeguro(fecha, euros) {
+  appData.seguros = appData.seguros.filter(s => !(s.fecha === fecha && s.euros === euros));
+  saveData();
+}
+
+function addImpuesto(e) {
+  e.preventDefault();
+  const fecha = document.getElementById('impFecha').value;
+  const euros = parseFloat(document.getElementById('impEuros').value);
+  if (!fecha || isNaN(euros)) return;
+  appData.impuestos.push({ fecha, euros });
+  saveData();
+  showToast('Recibo de impuesto añadido');
+}
+function deleteImpuesto(fecha, euros) {
+  appData.impuestos = appData.impuestos.filter(i => !(i.fecha === fecha && i.euros === euros));
+  saveData();
+}
+
+// Config
+function renderConfig() {
+  const v = appData.vehiculo;
+  document.getElementById('cfgModelo').value = v.modelo;
+  document.getElementById('cfgMatricula').value = v.matricula;
+  document.getElementById('cfgCompra').value = v.valorCompra;
+  document.getElementById('cfgDeposito').value = v.capacidadDeposito;
+  document.getElementById('cfgItv').value = v.vencimientoITV;
+  document.getElementById('cfgItvDias').value = v.diasProximidadITV;
+  document.getElementById('cfgClientId').value = localStorage.getItem(CLIENT_ID_KEY) || '';
+}
+
+function saveConfig(e) {
+  e.preventDefault();
+  appData.vehiculo.modelo = document.getElementById('cfgModelo').value.trim();
+  appData.vehiculo.matricula = document.getElementById('cfgMatricula').value.trim();
+  appData.vehiculo.valorCompra = parseFloat(document.getElementById('cfgCompra').value);
+  appData.vehiculo.capacidadDeposito = parseFloat(document.getElementById('cfgDeposito').value);
+  appData.vehiculo.vencimientoITV = document.getElementById('cfgItv').value;
+  appData.vehiculo.diasProximidadITV = parseInt(document.getElementById('cfgItvDias').value, 10);
+  saveData();
+  showToast('Configuración guardada');
+}
+
+function resetToExcel() {
+  if (!confirm('¿Restaurar todos los datos exactamente como estaban en el Excel original? Se perderán los cambios nuevos no exportados.')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  appData = loadData();
+  renderAll();
+  showToast('Datos originales restaurados');
+}
+
+// JSON Export / Import
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `Mantenimiento_${appData.vehiculo.matricula.replace(/\s+/g,'_')}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('Archivo JSON descargado');
+}
+
+function importJSON(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const parsed = JSON.parse(ev.target.result);
+      if (parsed.vehiculo && Array.isArray(parsed.repostajes)) {
+        appData = parsed;
+        saveData();
+        showToast('Copia de seguridad importada');
+      } else {
+        alert('El archivo JSON no tiene el formato esperado.');
+      }
+    } catch (err) {
+      alert('Error al leer el JSON: ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+}
+
+// Google Drive OAuth Sync
+function saveClientId() {
+  const cid = document.getElementById('cfgClientId').value.trim();
+  localStorage.setItem(CLIENT_ID_KEY, cid);
+  showToast('Client ID guardado');
+}
+
+function connectDrive() {
+  const cid = document.getElementById('cfgClientId').value.trim();
+  if (!cid) { alert('Introduce primero tu Google OAuth Client ID.'); return; }
+  localStorage.setItem(CLIENT_ID_KEY, cid);
+  if (!window.google || !google.accounts) {
+    alert('La librería de Google Identity Services aún no ha cargado. Revisa tu conexión.');
+    return;
+  }
+  tokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: cid,
+    scope: 'https://www.googleapis.com/auth/drive.file',
+    callback: (resp) => {
+      if (resp.error) { alert('Error OAuth: ' + resp.error); return; }
+      gdriveToken = resp.access_token;
+      document.getElementById('driveStatus').textContent = 'Conectado a Drive';
+      document.getElementById('driveStatus').style.color = 'var(--success)';
+      document.getElementById('btnSyncUp').disabled = false;
+      document.getElementById('btnSyncDown').disabled = false;
+      showToast('Conectado a Google Drive');
+    }
+  });
+  tokenClient.requestAccessToken();
+}
+
+async function findDriveFileId() {
+  const q = encodeURIComponent("name='mantenimiento_ibiza.json' and trashed=false");
+  const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)`, {
+    headers: { Authorization: 'Bearer ' + gdriveToken }
+  });
+  const json = await res.json();
+  return (json.files && json.files.length > 0) ? json.files[0].id : null;
+}
+
+async function syncToDrive(silent = false) {
+  if (!gdriveToken) return;
+  try {
+    const fileId = await findDriveFileId();
+    const metadata = { name: 'mantenimiento_ibiza.json', mimeType: 'application/json' };
+    const boundary = '-------314159265358979323846';
+    const body = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n--${boundary}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(appData)}\r\n--${boundary}--`;
+
+    const url = fileId
+      ? `https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=multipart`
+      : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
+    const method = fileId ? 'PATCH' : 'POST';
+
+    await fetch(url, {
+      method,
+      headers: {
+        Authorization: 'Bearer ' + gdriveToken,
+        'Content-Type': `multipart/related; boundary="${boundary}"`
+      },
+      body
+    });
+    if (!silent) showToast('Sincronizado en Google Drive');
+  } catch (e) {
+    console.error(e);
+    if (!silent) alert('Error subiendo a Drive: ' + e.message);
+  }
+}
+
+async function syncFromDrive() {
+  if (!gdriveToken) return;
+  try {
+    const fileId = await findDriveFileId();
+    if (!fileId) { alert('No se encontró mantenimiento_ibiza.json en tu Drive.'); return; }
+    const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
+      headers: { Authorization: 'Bearer ' + gdriveToken }
+    });
+    const parsed = await res.json();
+    if (parsed.vehiculo && Array.isArray(parsed.repostajes)) {
+      appData = parsed;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      renderAll();
+      showToast('Datos descargados desde Drive');
+    }
+  } catch (e) {
+    alert('Error descargando desde Drive: ' + e.message);
+  }
+}
+
+function renderAll() {
+  const m = computeMetrics();
+  renderHeader(m);
+  renderResumen(m);
+  renderConsumo(m);
+  renderMantenimiento(m);
+  renderImpuestos(m);
+  renderConfig();
+  if (document.getElementById('tab-resumen').classList.contains('active')) {
+    renderCharts();
+  }
+}
+
+// Init
+document.getElementById('repFecha').value = new Date().toISOString().slice(0,10);
+document.getElementById('mantFecha').value = new Date().toISOString().slice(0,10);
+document.getElementById('segFecha').value = new Date().toISOString().slice(0,10);
+document.getElementById('impFecha').value = new Date().toISOString().slice(0,10);
+applyTheme();
+renderAll();
+</script>
+</body>
+</html>
