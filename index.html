@@ -1236,6 +1236,7 @@ function connectDrive() {
       document.getElementById('btnSyncUp').disabled = false;
       document.getElementById('btnSyncDown').disabled = false;
       showToast('Conectado a Google Drive');
+      syncFromDrive(true);
     }
   });
   tokenClient.requestAccessToken();
@@ -1278,11 +1279,14 @@ async function syncToDrive(silent = false) {
   }
 }
 
-async function syncFromDrive() {
+async function syncFromDrive(auto = false) {
   if (!gdriveToken) return;
   try {
     const fileId = await findDriveFileId();
-    if (!fileId) { alert('No se encontró mantenimiento_ibiza.json en tu Drive.'); return; }
+    if (!fileId) {
+      if (!auto) alert('No se encontró mantenimiento_ibiza.json en tu Drive.');
+      return;
+    }
     const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
       headers: { Authorization: 'Bearer ' + gdriveToken }
     });
@@ -1291,10 +1295,11 @@ async function syncFromDrive() {
       appData = parsed;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
       renderAll();
-      showToast('Datos descargados desde Drive');
+      showToast(auto ? 'Datos sincronizados desde Drive' : 'Datos descargados desde Drive');
     }
   } catch (e) {
-    alert('Error descargando desde Drive: ' + e.message);
+    if (!auto) alert('Error descargando desde Drive: ' + e.message);
+    else console.error('Error auto-sync Drive:', e);
   }
 }
 
